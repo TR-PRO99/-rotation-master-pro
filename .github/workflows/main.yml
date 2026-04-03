@@ -1,0 +1,31 @@
+name: Auto Update Data
+on:
+  schedule:
+    - cron: '0 * * * *' # S'exécute toutes les heures
+  workflow_dispatch: # Permet de le lancer à la main aussi
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: pip install yfinance pandas
+
+      - name: Run script
+        run: python update_data.py
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name 'Robot-Trader'
+          git config --global user.email 'robot@github.com'
+          git add sector_data.js
+          git commit -m "Mise à jour automatique des cours" || exit 0
+          git push
